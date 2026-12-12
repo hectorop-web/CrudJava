@@ -1,0 +1,82 @@
+package org.example;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class PersonaDAO {
+
+    // CREATE
+    public void crear(Persona p) throws SQLException {
+        String sql = "INSERT INTO persona (nombre, edad, email) VALUES (?, ?, ?)";
+        try (Connection con = Conexion.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, p.getNombre());
+            ps.setInt(2, p.getEdad());
+            ps.setString(3, p.getEmail());
+            ps.executeUpdate();
+        }
+    }
+
+    // READ (todos)
+    public List<Persona> listar() throws SQLException {
+        List<Persona> lista = new ArrayList<>();
+        String sql = "SELECT id, nombre, edad, email FROM persona ORDER BY id";
+        try (Connection con = Conexion.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
+    // READ (uno por id)
+    public Persona buscarPorId(int id) throws SQLException {
+        String sql = "SELECT id, nombre, edad, email FROM persona WHERE id = ?";
+        try (Connection con = Conexion.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapear(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    // UPDATE
+    public boolean actualizar(Persona p) throws SQLException {
+        String sql = "UPDATE persona SET nombre = ?, edad = ?, email = ? WHERE id = ?";
+        try (Connection con = Conexion.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, p.getNombre());
+            ps.setInt(2, p.getEdad());
+            ps.setString(3, p.getEmail());
+            ps.setInt(4, p.getId());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    // DELETE
+    public boolean eliminar(int id) throws SQLException {
+        String sql = "DELETE FROM persona WHERE id = ?";
+        try (Connection con = Conexion.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    // Convierte una fila del ResultSet en un objeto Persona
+    private Persona mapear(ResultSet rs) throws SQLException {
+        Persona p = new Persona();
+        p.setId(rs.getInt("id"));
+        p.setNombre(rs.getString("nombre"));
+        p.setEdad(rs.getInt("edad"));
+        p.setEmail(rs.getString("email"));
+        return p;
+    }
+}
