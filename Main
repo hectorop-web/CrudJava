@@ -1,0 +1,96 @@
+package org.example;
+
+import java.util.List;
+import java.util.Scanner;
+
+public class Main {
+    private static final PersonaDAO dao = new PersonaDAO();
+    private static final Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        int opcion;
+        do {
+            System.out.println("\n=== CRUD PERSONAS ===");
+            System.out.println("1. Crear");
+            System.out.println("2. Listar");
+            System.out.println("3. Buscar por id");
+            System.out.println("4. Actualizar");
+            System.out.println("5. Eliminar");
+            System.out.println("0. Salir");
+            opcion = leerEntero("Elige una opción: ");
+
+            try {
+                switch (opcion) {
+                    case 1 -> crear();
+                    case 2 -> listar();
+                    case 3 -> buscar();
+                    case 4 -> actualizar();
+                    case 5 -> eliminar();
+                    case 0 -> System.out.println("Adiós.");
+                    default -> System.out.println("Opción no válida.");
+                }
+            } catch (Exception e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        } while (opcion != 0);
+    }
+
+    private static void crear() throws Exception {
+        System.out.print("Nombre: ");
+        String nombre = sc.nextLine();
+        int edad = leerEntero("Edad: ");
+        System.out.print("Email: ");
+        String email = sc.nextLine();
+
+        dao.crear(new Persona(nombre, edad, email));
+        System.out.println("Persona creada.");
+    }
+
+    private static void listar() throws Exception {
+        List<Persona> lista = dao.listar();
+        if (lista.isEmpty()) {
+            System.out.println("No hay registros.");
+        } else {
+            lista.forEach(System.out::println);
+        }
+    }
+
+    private static void buscar() throws Exception {
+        int id = leerEntero("Id a buscar: ");
+        Persona p = dao.buscarPorId(id);
+        System.out.println(p != null ? p : "No existe una persona con ese id.");
+    }
+
+    private static void actualizar() throws Exception {
+        int id = leerEntero("Id a actualizar: ");
+        Persona p = dao.buscarPorId(id);
+        if (p == null) {
+            System.out.println("No existe una persona con ese id.");
+            return;
+        }
+        System.out.print("Nuevo nombre (" + p.getNombre() + "): ");
+        p.setNombre(sc.nextLine());
+        p.setEdad(leerEntero("Nueva edad (" + p.getEdad() + "): "));
+        System.out.print("Nuevo email (" + p.getEmail() + "): ");
+        p.setEmail(sc.nextLine());
+
+        System.out.println(dao.actualizar(p) ? "Actualizado." : "No se pudo actualizar.");
+    }
+
+    private static void eliminar() throws Exception {
+        int id = leerEntero("Id a eliminar: ");
+        System.out.println(dao.eliminar(id) ? "Eliminado." : "No existe una persona con ese id.");
+    }
+
+    // Pide un número y repite hasta que el usuario escriba uno válido
+    private static int leerEntero(String mensaje) {
+        while (true) {
+            System.out.print(mensaje);
+            try {
+                return Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Escribe un número válido.");
+            }
+        }
+    }
+}
